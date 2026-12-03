@@ -75,7 +75,7 @@ if [ -z "$REPO_DIR" ]; then
   curl -fL --retry 3 --connect-timeout 15 -o "$TMP/src.tar.gz" \
     "https://github.com/tehNate/coco-bridge/archive/refs/heads/${REPO_REF}.tar.gz"
   tar xzf "$TMP/src.tar.gz" -C "$TMP"
-  REPO_DIR="$(find "$TMP" -maxdepth 1 -type d -name 'coco-bridge-*' | head -1)"
+  REPO_DIR="$(find "$TMP" -mindepth 1 -maxdepth 1 -type d -name 'coco-bridge-*' | head -1)"
 fi
 [ -n "$REPO_DIR" ] && [ -f "$REPO_DIR/package.json" ] || { echo "coco-bridge source not found" >&2; exit 4; }
 

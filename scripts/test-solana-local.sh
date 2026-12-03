@@ -26,7 +26,10 @@ if [ ! -f "$PROGRAM_KEYPAIR" ]; then
   solana-keygen new --no-bip39-passphrase -o "$PROGRAM_KEYPAIR" >/dev/null
 fi
 
-if [ ! -f "$SO" ]; then
+PROGRAM_ID="$(SOLANA_PROGRAM_KEYPAIR="$PROGRAM_KEYPAIR" "$ROOT/scripts/sync-solana-program-id.sh")"
+echo "program id: $PROGRAM_ID"
+
+if [ "${SOLANA_SKIP_BUILD:-0}" != "1" ]; then
   echo "==> building program"
   if command -v cargo-build-sbf >/dev/null 2>&1; then
     ( cd "$ROOT/coco-bridge-solana" && cargo-build-sbf \
@@ -38,6 +41,7 @@ if [ ! -f "$SO" ]; then
         --sbf-out-dir target/deploy )
   fi
 fi
+[ -f "$SO" ] || { echo "missing program binary: $SO" >&2; exit 4; }
 
 echo "==> starting local validator"
 rm -rf "$LEDGER"
@@ -65,8 +69,6 @@ solana program deploy "$SO" \
   --program-id "$PROGRAM_KEYPAIR" \
   --url "$RPC" \
   --keypair "$KEYPAIR" >/dev/null
-PROGRAM_ID="$(solana address -k "$PROGRAM_KEYPAIR")"
-echo "program id: $PROGRAM_ID"
 
 echo "==> running local E2E"
 SOLANA_RPC="$RPC" SOLANA_PROGRAM_ID="$PROGRAM_ID" SOLANA_KEYPAIR="$KEYPAIR" \

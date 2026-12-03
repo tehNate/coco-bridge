@@ -53,9 +53,14 @@ Config: `/etc/coco/bridge/solana.env`.
 /opt/coco-bridge/scripts/deploy-solana.sh
 ```
 
-The script builds with `cargo-build-sbf` if needed, deploys, initializes the
-config, adds relayers, sets the threshold, and creates the vault ATA (and an
-optional test mint).
+The script builds with `cargo-build-sbf`, deploys, initializes the config, adds
+relayers, sets the threshold, and creates the vault ATA (and an optional test
+mint).
+
+Before building, it runs `scripts/sync-solana-program-id.sh`, which updates
+`declare_id!` and `Anchor.toml` to the program keypair. This is the manual
+equivalent of `anchor keys sync`. It modifies the working tree; commit the new
+program ID if this is your permanent deployment.
 
 ## Remaining Solana work
 

@@ -32,7 +32,16 @@ esac
 for c in solana solana-keygen node; do command -v "$c" >/dev/null 2>&1 || { echo "missing $c" >&2; exit 1; }; done
 [ -f "$KEYPAIR" ] || { echo "missing Solana keypair: $KEYPAIR" >&2; exit 4; }
 
-if [ ! -f "$SO" ]; then
+if [ ! -f "$PROGRAM_KEYPAIR" ]; then
+  echo "==> generating program keypair (back this up; it controls upgrades)"
+  mkdir -p "$(dirname "$PROGRAM_KEYPAIR")"
+  solana-keygen new --no-bip39-passphrase -o "$PROGRAM_KEYPAIR" >/dev/null
+fi
+PROGRAM_ID="$(SOLANA_PROGRAM_KEYPAIR="$PROGRAM_KEYPAIR" "$ROOT/scripts/sync-solana-program-id.sh")"
+echo "program id: $PROGRAM_ID"
+echo "cluster:    $CLUSTER"
+
+if [ "${SOLANA_SKIP_BUILD:-0}" != "1" ]; then
   echo "==> building Solana program"
   if command -v cargo-build-sbf >/dev/null 2>&1; then
     ( cd "$ROOT/coco-bridge-solana" && cargo-build-sbf \
@@ -48,15 +57,6 @@ if [ ! -f "$SO" ]; then
   fi
 fi
 [ -f "$SO" ] || { echo "missing program binary: $SO" >&2; exit 4; }
-
-if [ ! -f "$PROGRAM_KEYPAIR" ]; then
-  echo "==> generating program keypair (back this up; it controls upgrades)"
-  mkdir -p "$(dirname "$PROGRAM_KEYPAIR")"
-  solana-keygen new --no-bip39-passphrase -o "$PROGRAM_KEYPAIR" >/dev/null
-fi
-PROGRAM_ID="$(solana address -k "$PROGRAM_KEYPAIR")"
-echo "program id: $PROGRAM_ID"
-echo "cluster:    $CLUSTER"
 
 echo "==> deploying"
 solana program deploy "$SO" \
