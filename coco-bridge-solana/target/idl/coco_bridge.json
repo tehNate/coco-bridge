@@ -1,0 +1,32 @@
+{
+  "version": "0.1.0",
+  "name": "coco_bridge",
+  "instructions": [
+    { "name": "initialize", "accounts": [ { "name": "config", "isMut": true, "isSigner": false }, { "name": "admin", "isMut": true, "isSigner": true }, { "name": "systemProgram", "isMut": false, "isSigner": false } ], "args": [] },
+    { "name": "addRelayer", "accounts": [ { "name": "config", "isMut": true, "isSigner": false }, { "name": "admin", "isMut": false, "isSigner": true } ], "args": [ { "name": "relayer", "type": "publicKey" } ] },
+    { "name": "removeRelayer", "accounts": [ { "name": "config", "isMut": true, "isSigner": false }, { "name": "admin", "isMut": false, "isSigner": true } ], "args": [ { "name": "relayer", "type": "publicKey" } ] },
+    { "name": "setPaused", "accounts": [ { "name": "config", "isMut": true, "isSigner": false }, { "name": "admin", "isMut": false, "isSigner": true } ], "args": [ { "name": "paused", "type": "bool" } ] },
+    { "name": "lockTokens", "accounts": [ { "name": "config", "isMut": false, "isSigner": false }, { "name": "mint", "isMut": false, "isSigner": false }, { "name": "vaultAta", "isMut": true, "isSigner": false }, { "name": "userAta", "isMut": true, "isSigner": false }, { "name": "user", "isMut": false, "isSigner": true }, { "name": "vaultAuthority", "isMut": false, "isSigner": false }, { "name": "tokenProgram", "isMut": false, "isSigner": false } ], "args": [ { "name": "amount", "type": "u64" }, { "name": "cocoAddress", "type": { "array": ["u8", 32] } } ] },
+    { "name": "unlockTokens", "accounts": [ { "name": "config", "isMut": false, "isSigner": false }, { "name": "mint", "isMut": false, "isSigner": false }, { "name": "vaultAta", "isMut": true, "isSigner": false }, { "name": "destAta", "isMut": true, "isSigner": false }, { "name": "vaultAuthority", "isMut": false, "isSigner": false }, { "name": "relayer", "isMut": false, "isSigner": true }, { "name": "tokenProgram", "isMut": false, "isSigner": false } ], "args": [ { "name": "amount", "type": "u64" } ] }
+  ],
+  "accounts": [
+    { "name": "BridgeConfig", "type": { "kind": "struct", "fields": [ { "name": "admin", "type": "publicKey" }, { "name": "relayers", "type": { "array": ["publicKey", 10] } }, { "name": "relayerCount", "type": "u8" }, { "name": "paused", "type": "bool" } ] } }
+  ],
+  "events": [
+    { "name": "ConfigInitialized", "fields": [ { "name": "admin", "type": "publicKey", "index": false } ] },
+    { "name": "RelayerAdded", "fields": [ { "name": "relayer", "type": "publicKey", "index": false } ] },
+    { "name": "RelayerRemoved", "fields": [ { "name": "relayer", "type": "publicKey", "index": false } ] },
+    { "name": "BridgePaused", "fields": [ { "name": "paused", "type": "bool", "index": false } ] },
+    { "name": "TokensLocked", "fields": [ { "name": "user", "type": "publicKey", "index": false }, { "name": "amount", "type": "u64", "index": false }, { "name": "cocoAddress", "type": { "array": ["u8", 32] }, "index": false }, { "name": "sourceTxHash", "type": { "array": ["u8", 32] }, "index": false } ] },
+    { "name": "TokensUnlocked", "fields": [ { "name": "user", "type": "publicKey", "index": false }, { "name": "amount", "type": "u64", "index": false }, { "name": "sourceTxHash", "type": { "array": ["u8", 32] }, "index": false } ] }
+  ],
+  "errors": [
+    { "code": 6000, "name": "NotAdmin", "msg": "Not the admin" },
+    { "code": 6001, "name": "NotRelayer", "msg": "Not an authorized relayer" },
+    { "code": 6002, "name": "BridgePaused", "msg": "Bridge is paused" },
+    { "code": 6003, "name": "TooManyRelayers", "msg": "Too many relayers" },
+    { "code": 6004, "name": "AlreadyRelayer", "msg": "Account is already a relayer" },
+    { "code": 6005, "name": "RelayerNotFound", "msg": "Relayer not found" }
+  ],
+  "metadata": { "address": "C3ix6WonfZrv9jLViUifEk8MMEzoVbPYeyhsCp72dQN4" }
+}

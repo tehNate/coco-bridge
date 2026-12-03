@@ -1,0 +1,23 @@
+{
+  "name": "@coco/bridge-cli",
+  "version": "0.1.0",
+  "description": "CoCo bridge host CLI — direct-RPC host deployment and bridging without the website",
+  "private": true,
+  "type": "commonjs",
+  "bin": {
+    "coco-bridge": "bin/coco-bridge.js"
+  },
+  "scripts": {
+    "start": "node bin/coco-bridge.js",
+    "test": "node test/smoke.js"
+  },
+  "dependencies": {
+    "@polkadot/api": "^16.5.6",
+    "@polkadot/keyring": "^14.0.3",
+    "@polkadot/util-crypto": "^14.0.3",
+    "ethers": "^6.13.4"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
